@@ -1,4 +1,4 @@
-/* Zimní grafika – modrobílé vločky, mrazivý okraj, závěj a odhrnovač dole.
+/* Zimní grafika – modrobílé vločky, mrazivý okraj, závěj a pomalý sypač.
    Zapnutí: v index.html těsně před </body> je <script src="zima.js" defer></script>
    Vypnutí po zimě: smazat tento řádek z index.html (soubor zima.js pak lze smazat). */
 (function () {
@@ -7,7 +7,7 @@
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     function zaoblenyObd(ctx, x, y, sirka, vyska, r) {
-        r = Math.min(r, sirka / 2, vyska / 2);
+        r = Math.max(0, Math.min(r, sirka / 2, vyska / 2));
         ctx.beginPath();
         ctx.moveTo(x + r, y);
         ctx.lineTo(x + sirka - r, y);
@@ -40,7 +40,10 @@
     }
 
     function spusti() {
-        if (document.getElementById('zima-snih')) return;
+        var stary = document.getElementById('zima-snih');
+        if (stary && stary.parentNode) {
+            stary.parentNode.removeChild(stary);
+        }
 
         var canvas = document.createElement('canvas');
         canvas.id = 'zima-snih';
@@ -51,14 +54,17 @@
         var ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.max(320, window.innerWidth || 0);
+        var h = Math.max(480, window.innerHeight || 0);
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
         var barvy = ['255,255,255', '235,246,255', '185,220,245', '135,190,232'];
         var vlocky = [];
         var zavej = [];
         var cas = 0;
 
         var pluh = {
-            x: 0,
+            x: w * 0.25,
             smer: 1,
             rychlost: 0.42,
             pauza: 0,
@@ -71,49 +77,57 @@
             var r = (jeHvezdicka ? 4 + Math.random() * 2.5 : 1.8 + Math.random() * 2) * (0.65 + hloubka * 0.45);
             return {
                 x: Math.random() * w,
-                y: nahodneY ? Math.random() * (h * 0.88) : -14,
+                y: nahodneY ? Math.random() * (h * 0.85) : -14,
                 hloubka: hloubka,
                 jeHvezdicka: jeHvezdicka,
                 r: r,
-                v: (0.4 + Math.random() * 0.7) * (0.55 + hloubka * 0.7),
+                v: (0.42 + Math.random() * 0.7) * (0.55 + hloubka * 0.7),
                 f: Math.random() * Math.PI * 2,
                 fv: 0.01 + Math.random() * 0.014,
                 rot: Math.random() * Math.PI * 2,
                 rotV: (Math.random() - 0.5) * 0.016,
-                a: 0.72 + Math.random() * 0.24,
+                a: 0.75 + Math.random() * 0.22,
                 b: barvy[Math.floor(Math.random() * barvy.length)]
             };
         }
 
         function rozmer() {
-            var predchoziW = w || window.innerWidth;
-            w = window.innerWidth || 360;
-            h = window.innerHeight || 640;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
+            var predchoziW = w;
+            w = Math.max(320, window.innerWidth || 0);
+            h = Math.max(320, window.innerHeight || 0);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             var pocet = Math.round(Math.min(60, Math.max(24, w / 22)));
             while (vlocky.length < pocet) vlocky.push(novaVlocka(true));
-            vlocky.length = pocet;
+            if (vlocky.length > pocet) vlocky.length = pocet;
 
             var sloupce = Math.max(24, Math.min(120, Math.round(w / 14)));
-            var nova = new Array(sloupce);
+            var nova = [];
             for (var i = 0; i < sloupce; i++) {
-                var stare = zavej.length ? zavej[Math.min(zavej.length - 1, Math.floor(i * zavej.length / sloupce))] : 8;
-                nova[i] = Math.max(4, stare + Math.sin(i * 0.4) * 1.2);
+                var stare = 8;
+                if (zavej.length > 0) {
+                    var srcIdx = Math.min(zavej.length - 1, Math.floor((i * zavej.length) / sloupce));
+                    if (typeof zavej[srcIdx] === 'number' && !isNaN(zavej[srcIdx])) {
+                        stare = zavej[srcIdx];
+                    }
+                }
+                nova.push(Math.max(4, stare + Math.sin(i * 0.4) * 1.1));
             }
             zavej = nova;
 
-            if (!pluh.x) {
-                pluh.x = w * 0.25;
-            } else {
+            if (predchoziW > 0) {
                 pluh.x = Math.min(w - 40, Math.max(40, (pluh.x / predchoziW) * w));
+            } else {
+                pluh.x = w * 0.25;
             }
         }
 
         function pridejSnih(x, kolik) {
-            if (!zavej.length) return;
+            if (!zavej.length || w <= 0) return;
             var sirka = w / zavej.length;
             var idx = Math.floor(x / sirka);
             var maxH = Math.min(22, Math.max(10, h * 0.028));
@@ -142,12 +156,14 @@
         }
 
         function aktualizujPluh() {
-            if (!zavej.length) return;
+            if (!zavej.length || w <= 0) return;
             var sirka = w / zavej.length;
             var maxH = Math.min(22, Math.max(10, h * 0.028));
 
             for (var i = 0; i < zavej.length; i++) {
-                if (zavej[i] < maxH * 0.75) zavej[i] += 0.005;
+                if (zavej[i] < maxH * 0.75) {
+                    zavej[i] += 0.005;
+                }
             }
 
             if (pluh.pauza > 0) {
@@ -181,13 +197,14 @@
         }
 
         function kresliZavej() {
-            if (!zavej.length) return;
+            if (zavej.length < 2) return;
             var step = w / (zavej.length - 1);
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(0, h + 2);
             for (var i = 0; i < zavej.length; i++) {
-                ctx.lineTo(i * step, h - Math.max(3, zavej[i]));
+                var py = h - Math.max(3, zavej[i]);
+                ctx.lineTo(i * step, py);
             }
             ctx.lineTo(w, h + 2);
             ctx.closePath();
@@ -256,65 +273,69 @@
         }
 
         function krok() {
-            cas += 0.005;
-            ctx.clearRect(0, 0, w, h);
+            try {
+                cas += 0.005;
+                ctx.clearRect(0, 0, w, h);
 
-            okrajovaZare();
-            aktualizujPluh();
+                okrajovaZare();
+                aktualizujPluh();
 
-            var vitr = Math.sin(cas) * 0.28;
-            for (var i = 0; i < vlocky.length; i++) {
-                var s = vlocky[i];
-                s.f += s.fv;
-                s.rot += s.rotV;
-                s.x += vitr * (0.4 + s.hloubka * 0.6) + Math.sin(s.f) * 0.35;
-                s.y += s.v;
+                var vitr = Math.sin(cas) * 0.28;
+                for (var i = 0; i < vlocky.length; i++) {
+                    var s = vlocky[i];
+                    s.f += s.fv;
+                    s.rot += s.rotV;
+                    s.x += vitr * (0.4 + s.hloubka * 0.6) + Math.sin(s.f) * 0.35;
+                    s.y += s.v;
 
-                if (s.x < -18) s.x = w + 18;
-                if (s.x > w + 18) s.x = -18;
+                    if (s.x < -18) s.x = w + 18;
+                    if (s.x > w + 18) s.x = -18;
 
-                var idx = zavej.length ? Math.max(0, Math.min(zavej.length - 1, Math.floor((s.x / w) * zavej.length))) : 0;
-                var vyskaTady = zavej.length ? zavej[idx] : 0;
+                    var idx = zavej.length ? Math.max(0, Math.min(zavej.length - 1, Math.floor((s.x / w) * zavej.length))) : 0;
+                    var vyskaTady = zavej.length ? (zavej[idx] || 0) : 0;
 
-                if (s.y >= h - vyskaTady * 0.7) {
-                    pridejSnih(s.x, 0.35 + s.hloubka * 0.4);
-                    vlocky[i] = novaVlocka(false);
-                    continue;
+                    if (s.y >= h - vyskaTady * 0.7) {
+                        pridejSnih(s.x, 0.35 + s.hloubka * 0.4);
+                        vlocky[i] = novaVlocka(false);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.translate(s.x, s.y);
+                    ctx.rotate(s.rot);
+
+                    if (s.jeHvezdicka) {
+                        ctx.strokeStyle = 'rgba(120, 178, 222, 0.55)';
+                        ctx.lineWidth = Math.max(1.6, s.r * 0.32);
+                        ctx.lineCap = 'round';
+                        nakresliHvezdicku(ctx, s.r);
+
+                        ctx.strokeStyle = 'rgba(' + s.b + ',' + s.a + ')';
+                        ctx.lineWidth = Math.max(1, s.r * 0.2);
+                        nakresliHvezdicku(ctx, s.r);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(' + s.b + ',' + s.a + ')';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(120, 178, 222, 0.45)';
+                        ctx.lineWidth = 0.7;
+                        ctx.stroke();
+                    }
+
+                    ctx.restore();
                 }
 
-                ctx.save();
-                ctx.translate(s.x, s.y);
-                ctx.rotate(s.rot);
-
-                if (s.jeHvezdicka) {
-                    ctx.strokeStyle = 'rgba(120, 178, 222, 0.55)';
-                    ctx.lineWidth = Math.max(1.6, s.r * 0.32);
-                    ctx.lineCap = 'round';
-                    nakresliHvezdicku(ctx, s.r);
-
-                    ctx.strokeStyle = 'rgba(' + s.b + ',' + s.a + ')';
-                    ctx.lineWidth = Math.max(1, s.r * 0.2);
-                    nakresliHvezdicku(ctx, s.r);
-                } else {
-                    ctx.beginPath();
-                    ctx.arc(0, 0, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(' + s.b + ',' + s.a + ')';
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(120, 178, 222, 0.45)';
-                    ctx.lineWidth = 0.7;
-                    ctx.stroke();
-                }
-
-                ctx.restore();
+                kresliZavej();
+                kresliPluh();
+            } catch (e) {
+                return;
             }
-
-            kresliZavej();
-            kresliPluh();
             requestAnimationFrame(krok);
         }
 
-        window.addEventListener('resize', rozmer);
         rozmer();
+        window.addEventListener('resize', rozmer);
         requestAnimationFrame(krok);
     }
 
