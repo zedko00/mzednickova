@@ -1,4 +1,4 @@
-/* Zimní grafika – jemné světlé sněžení, mrazivý okraj po bocích i v rozích a detailní zimní radlice.
+/* Zimní grafika – jemné světlé sněžení, mrazivý okraj, rychleji rostoucí závěj a pomalejší sypač.
    Zapnutí: v index.html těsně před </body> je řádek <script src="..." defer></script>
    Vypnutí po zimě: smazat tento řádek z index.html (soubor pak lze z repozitáře smazat). */
 (function () {
@@ -15,18 +15,18 @@
     var ctx = canvas.getContext('2d');
     var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Světlé sněhové a jemné ledové tóny (žádná sytá tmavá modrá)
     var barvyVlocek = ['255,255,255', '244,250,255', '224,240,252', '205,229,246'];
     var vlocky = [];
     var odletSnih = [];
     var vyskaZaveje = [];
     var cas = 0;
 
-    // Detailnější zimní sypač / odhrnovač
+    // Pomalejší a rozvážnější zimní sypač s krátkou pauzou na otočce
     var pluh = {
         x: 0,
         smer: 1, // 1 = doprava, -1 = doleva
-        rychlost: 1.05,
+        rychlost: 0.38,
+        pauza: 0,
         hromada: 0
     };
 
@@ -61,7 +61,7 @@
             hloubka: hloubka,
             jeHvezdicka: jeHvezdicka,
             r: r,
-            v: (0.38 + Math.random() * 0.7) * (0.55 + hloubka * 0.7),
+            v: (0.4 + Math.random() * 0.72) * (0.55 + hloubka * 0.7),
             f: Math.random() * Math.PI * 2,
             fv: 0.009 + Math.random() * 0.014,
             rotace: Math.random() * Math.PI * 2,
@@ -77,11 +77,11 @@
         var idx = Math.floor(x / sirkaSloupce);
         if (idx < 0 || idx >= vyskaZaveje.length) return;
 
-        var maxVyska = Math.min(20, Math.max(9, h * 0.025));
-        for (var d = -2; d <= 2; d++) {
+        var maxVyska = Math.min(24, Math.max(11, h * 0.03));
+        for (var d = -3; d <= 3; d++) {
             var k = idx + d;
             if (k >= 0 && k < vyskaZaveje.length) {
-                var vaha = d === 0 ? 1 : (Math.abs(d) === 1 ? 0.55 : 0.22);
+                var vaha = d === 0 ? 1 : (Math.abs(d) === 1 ? 0.72 : (Math.abs(d) === 2 ? 0.42 : 0.2));
                 vyskaZaveje[k] = Math.min(maxVyska, vyskaZaveje[k] + mnozstvi * vaha);
             }
         }
@@ -95,31 +95,29 @@
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Řidší, vzdušnější sněžení
-        var cilovyPocet = Math.round(Math.min(62, Math.max(24, w / 22)));
+        var cilovyPocet = Math.round(Math.min(64, Math.max(26, w / 21)));
         while (vlocky.length < cilovyPocet) vlocky.push(novaVlocka(true));
         vlocky.length = cilovyPocet;
 
         var sloupce = Math.max(24, Math.min(130, Math.round(w / 14)));
         var novaZavej = new Array(sloupce);
-        var zaklad = Math.min(9, Math.max(4, h * 0.011));
+        var zaklad = Math.min(13, Math.max(7, h * 0.016));
         for (var i = 0; i < sloupce; i++) {
             var pomer = vyskaZaveje.length
                 ? vyskaZaveje[Math.min(vyskaZaveje.length - 1, Math.floor(i * vyskaZaveje.length / sloupce))]
                 : zaklad;
-            novaZavej[i] = Math.max(zaklad * 0.5, pomer + Math.sin(i * 0.35) * 1.1);
+            novaZavej[i] = Math.max(zaklad * 0.6, pomer + Math.sin(i * 0.35) * 1.4);
         }
         vyskaZaveje = novaZavej;
 
         if (!pluh.x) {
-            pluh.x = w * 0.22;
+            pluh.x = w * 0.2;
         } else {
             pluh.x = Math.min(w - 48, Math.max(48, (pluh.x / predchoziW) * w));
         }
     }
 
     function vykresliZimniZariPoOkrajich() {
-        // Zřetelná mrazivá ledově modrá záře na levém i pravém boku, nahoře i dole
         var bokSirka = Math.min(95, w * 0.14);
 
         var gradLevy = ctx.createLinearGradient(0, 0, bokSirka, 0);
@@ -154,16 +152,32 @@
     function aktualizujAuklidZavej() {
         if (!vyskaZaveje.length) return;
         var sirkaSloupce = w / vyskaZaveje.length;
+        var maxVyska = Math.min(24, Math.max(11, h * 0.03));
+
+        // Plynulé jemné přisypávání celé závěje, aby se po průjezdu sypače rychleji obnovovala
+        for (var i = 0; i < vyskaZaveje.length; i++) {
+            if (vyskaZaveje[i] < maxVyska * 0.72) {
+                vyskaZaveje[i] += 0.0045;
+            }
+        }
+
+        // Krátká pauza před otočením u kraje
+        if (pluh.pauza > 0) {
+            pluh.pauza--;
+            return;
+        }
 
         pluh.x += pluh.smer * pluh.rychlost;
         if (pluh.x > w - 42) {
             pluh.x = w - 42;
             pluh.smer = -1;
-            pluh.hromada = Math.max(0, pluh.hromada - 3);
+            pluh.pauza = 90; // cca 1,5 s pauza na otočení
+            pluh.hromada = Math.max(0, pluh.hromada - 4);
         } else if (pluh.x < 42) {
             pluh.x = 42;
             pluh.smer = 1;
-            pluh.hromada = Math.max(0, pluh.hromada - 3);
+            pluh.pauza = 90;
+            pluh.hromada = Math.max(0, pluh.hromada - 4);
         }
 
         var radliceX = pluh.x + pluh.smer * 24;
@@ -174,30 +188,29 @@
         for (var d = -1; d <= 1; d++) {
             var k = idx + d;
             if (k >= 0 && k < vyskaZaveje.length) {
-                var odebrano = Math.max(0, Math.min(0.42, vyskaZaveje[k] - minVyska));
+                var odebrano = Math.max(0, Math.min(0.28, vyskaZaveje[k] - minVyska));
                 vyskaZaveje[k] -= odebrano;
-                pluh.hromada = Math.min(15, pluh.hromada + odebrano * 0.5);
+                pluh.hromada = Math.min(16, pluh.hromada + odebrano * 0.65);
                 sebranoTed += odebrano;
             }
         }
 
-        // Drobný odletující sněhový poprašek od radlice
-        if (sebranoTed > 0.05 && odletSnih.length < 28 && Math.random() < 0.55) {
+        if (sebranoTed > 0.03 && odletSnih.length < 28 && Math.random() < 0.45) {
             odletSnih.push({
                 x: radliceX,
                 y: h - 7,
-                vx: pluh.smer * (0.4 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.5,
-                vy: -(0.7 + Math.random() * 1.3),
+                vx: pluh.smer * (0.35 + Math.random() * 0.9) + (Math.random() - 0.5) * 0.4,
+                vy: -(0.6 + Math.random() * 1.1),
                 zivot: 1,
                 r: 1.2 + Math.random() * 1.6
             });
         }
 
-        if (pluh.hromada > 0.2) {
-            var idxZa = Math.floor((pluh.x - pluh.smer * 28) / sirkaSloupce);
+        if (pluh.hromada > 0.25) {
+            var idxZa = Math.floor((pluh.x - pluh.smer * 30) / sirkaSloupce);
             if (idxZa >= 0 && idxZa < vyskaZaveje.length) {
-                var vracet = Math.min(0.07, pluh.hromada * 0.025);
-                vyskaZaveje[idxZa] = Math.min(20, vyskaZaveje[idxZa] + vracet);
+                var vracet = Math.min(0.035, pluh.hromada * 0.015);
+                vyskaZaveje[idxZa] = Math.min(maxVyska, vyskaZaveje[idxZa] + vracet);
                 pluh.hromada -= vracet;
             }
         }
@@ -218,7 +231,7 @@
         ctx.lineTo(w, h + 2);
         ctx.closePath();
 
-        var grad = ctx.createLinearGradient(0, h - 24, 0, h + 2);
+        var grad = ctx.createLinearGradient(0, h - 26, 0, h + 2);
         grad.addColorStop(0, 'rgba(255,255,255,0.96)');
         grad.addColorStop(0.65, 'rgba(226,242,253,0.9)');
         grad.addColorStop(1, 'rgba(175,214,242,0.7)');
@@ -233,7 +246,7 @@
 
     function vykresliOdhrnovac() {
         var zakladY = h - 2;
-        var blik = 0.5 + 0.5 * Math.sin(cas * 14); // blikání majáčku
+        var blik = 0.5 + 0.5 * Math.sin(cas * 14);
 
         ctx.save();
         ctx.translate(pluh.x, zakladY);
@@ -254,7 +267,7 @@
 
         // Hromádka sněhu tlačená před radlicí
         if (pluh.hromada > 0.4) {
-            var hrR = Math.min(12, 3.5 + pluh.hromada * 0.55);
+            var hrR = Math.min(13, 4 + pluh.hromada * 0.6);
             ctx.fillStyle = 'rgba(255,255,255,0.96)';
             ctx.beginPath();
             ctx.arc(24, -hrR * 0.45, hrR, Math.PI, 0);
@@ -268,7 +281,7 @@
         ctx.fillStyle = '#3B4252';
         ctx.fillRect(-19, -6, 32, 3);
 
-        // Zadní korba sypače (teplý měděný/oranžový odstín ladící s webem)
+        // Zadní korba sypače
         ctx.fillStyle = '#D29156';
         ctx.beginPath();
         ctx.roundRect(-20, -14, 18, 8, 2);
@@ -374,7 +387,7 @@
                 : 0;
 
             if (s.y >= h - aktualniZavej * 0.7) {
-                pridejNaZavej(s.x, 0.14 + s.hloubka * 0.15);
+                pridejNaZavej(s.x, 0.38 + s.hloubka * 0.42);
                 vlocky[i] = novaVlocka(false);
                 continue;
             }
@@ -384,7 +397,6 @@
             ctx.rotate(s.rotace);
 
             if (s.jeHvezdicka) {
-                // Jemný ledový stín pod bílou hvězdičkou, aby byla vidět na světlém pozadí
                 ctx.strokeStyle = 'rgba(135, 186, 225, 0.55)';
                 ctx.lineWidth = Math.max(1.7, s.r * 0.34);
                 ctx.lineCap = 'round';
@@ -396,39 +408,4 @@
             } else {
                 ctx.beginPath();
                 ctx.arc(0, 0, s.r, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(' + s.b + ',' + s.a + ')';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(135, 186, 225, 0.45)';
-                ctx.lineWidth = 0.75;
-                ctx.stroke();
-            }
-
-            ctx.restore();
-        }
-
-        // Odletující sněhový poprašek od radlice
-        for (var p = odletSnih.length - 1; p >= 0; p--) {
-            var part = odletSnih[p];
-            part.x += part.vx;
-            part.y += part.vy;
-            part.vy += 0.06; // gravitace
-            part.zivot -= 0.03;
-            if (part.zivot <= 0 || part.y >= h) {
-                odletSnih.splice(p, 1);
-                continue;
-            }
-            ctx.fillStyle = 'rgba(255,255,255,' + (part.zivot * 0.9) + ')';
-            ctx.beginPath();
-            ctx.arc(part.x, part.y, part.r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        vykresliZavej();
-        vykresliOdhrnovac();
-        requestAnimationFrame(krok);
-    }
-
-    window.addEventListener('resize', rozmer);
-    rozmer();
-    requestAnimationFrame(krok);
-})();
+                ctx.fillStyle = 'rgba(' + s.b + ',' + s.a + ')
