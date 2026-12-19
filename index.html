@@ -386,6 +386,58 @@
             right: 12px;
         }
 
+        /* ===== Vizuální vylepšení ===== */
+        ::selection { background: #D29156; color: #fff; }
+        h1, h2 { text-wrap: balance; letter-spacing: -0.015em; }
+
+        /* Jemné zrno přes celou stránku (teplejší, „papírový“ dojem) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Hero: měkká záře za fotkou */
+        .hero-glow {
+            position: absolute;
+            inset: -4rem -10% 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(45% 55% at 82% 38%, rgba(210, 145, 86, 0.22), transparent 70%),
+                radial-gradient(35% 40% at 8% 88%, rgba(243, 229, 216, 0.95), transparent 70%);
+        }
+
+        /* Tlačítka s jemným plastickým nádechem */
+        .btn-premium {
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -4px rgba(210, 145, 86, 0.45);
+        }
+
+        /* Karty: klidnější hover bez „zvedání“, ikona se vybarví */
+        .premium-card:hover { transform: none; box-shadow: 0 1px 2px rgba(74, 62, 56, 0.04); }
+        #services-list > .srv-card { border-radius: 1.75rem; }
+        #services-list > .srv-card:hover { background: #FFFBF7; border-color: rgba(210, 145, 86, 0.55); }
+        #services-list > .srv-wide {
+            border-radius: 2.5rem;
+            background: linear-gradient(135deg, #F3E5D8 0%, #FFFBF7 75%);
+            border-color: rgba(210, 145, 86, 0.3);
+        }
+        .srv-card div[class*="bg-[#F3E5D8]"] {
+            border-radius: 9999px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .srv-card:hover div[class*="bg-[#F3E5D8]"] { background-color: #D29156; color: #fff; }
+
+        /* Kontakt: teplá záře v rohu tmavé karty */
+        .contact-card {
+            background-image: radial-gradient(60% 80% at 100% 0%, rgba(210, 145, 86, 0.25), transparent 65%);
+        }
+
         /* Respektování nastavení „omezit pohyb“ */
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
@@ -457,6 +509,7 @@
     <main id="hlavni-obsah">
 
     <section class="relative px-6 pt-24 pb-12 md:pt-48 md:pb-32 max-w-7xl mx-auto flex flex-col md:flex-row items-center">
+        <div class="hero-glow" aria-hidden="true"></div>
         <div class="w-full md:w-1/2 md:pr-12 text-center md:text-left" data-aos="fade-right">
             <span class="inline-block px-4 py-1.5 rounded-full bg-[#F3E5D8] text-warm-link text-[10px] md:text-xs font-semibold tracking-widest uppercase mb-4">
                 Lidský přístup k financím
@@ -497,14 +550,16 @@
     </section>
 
     <!-- MOTTA -->
-    <section class="py-8 md:py-10 bg-warm-sand/40 border-y border-warm-sand/70">
-        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-center gap-3 md:gap-10 text-center" data-aos="fade-up">
-            <p class="font-heading text-2xl md:text-3xl font-semibold text-warm-text">
-                Finance <span class="italic text-warm-link font-normal">jednoduše</span>
+    <section class="relative overflow-hidden bg-warm-text py-14 md:py-20">
+        <div class="absolute -right-24 -top-28 w-80 h-80 rounded-full border border-white/10" aria-hidden="true"></div>
+        <div class="absolute -right-8 -top-12 w-48 h-48 rounded-full border border-white/10" aria-hidden="true"></div>
+        <div class="absolute -left-20 -bottom-24 w-64 h-64 rounded-full border border-white/10" aria-hidden="true"></div>
+        <div class="relative max-w-7xl mx-auto px-6 grid gap-8 md:grid-cols-2 md:gap-0 items-center text-center md:text-left" data-aos="fade-up">
+            <p class="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-warm-base md:pr-12 md:border-r md:border-white/15">
+                Finance <span class="italic text-warm-accent font-normal">jednoduše</span>
             </p>
-            <span class="hidden md:block w-1.5 h-1.5 rounded-full bg-warm-accent" aria-hidden="true"></span>
-            <p class="font-heading text-2xl md:text-3xl font-semibold text-warm-text">
-                Lepší finance <span class="italic text-warm-link font-normal">= větší svoboda</span>
+            <p class="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-warm-base md:pl-12">
+                Lepší finance <span class="italic text-warm-accent font-normal">= větší svoboda</span>
             </p>
         </div>
     </section>
@@ -563,25 +618,25 @@
                 </div>
 
                 <ul id="services-list" role="list">
-                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up">
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col">
                         <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></div>
                         <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Životní a neživotní pojištění</h3>
                         <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Ochrana, když život neplánuje podle vás. Nastavíme pojistku tak, aby chránila to nejcennější – rodinu a váš klidný spánek.</p>
                         <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
                     </li>
-                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col">
                         <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-trend"/></svg></div>
                         <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Investice a dlouhodobé spoření</h3>
                         <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zhodnocujte peníze chytře. Vybereme strategii, která odpovídá vašemu tempu, ať už začínáte, nebo už budujete kapitál.</p>
                         <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
                     </li>
-                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="200">
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col">
                         <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-coffee"/></svg></div>
                         <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Finanční rezerva a důchod</h3>
                         <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Vytvoříme plán, který vám pomůže vytvořit vlastní finanční rezervu na důchod a lépe se připravit na budoucnost.</p>
                         <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
                     </li>
-                    <li class="srv-card srv-wide premium-card p-7 md:p-10 rounded-[2rem] flex flex-col md:flex-row md:items-center md:gap-8" data-aos="fade-up">
+                    <li class="srv-card srv-wide premium-card p-7 md:p-10 rounded-[2rem] flex flex-col md:flex-row md:items-center md:gap-8">
                         <div class="flex-grow flex flex-col md:block">
                             <span class="inline-block self-start px-3 py-1 rounded-full bg-warm-sand text-warm-link text-xs font-medium mb-4 md:mb-3 border border-warm-accent/10">Nejoblíbenější</span>
                             <div class="md:hidden w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7" aria-hidden="true" focusable="false"><use href="#i-home"/></svg></div>
@@ -591,7 +646,7 @@
                         </div>
                         <div class="hidden md:block text-warm-accent" aria-hidden="true"><svg class="ico ico-lg w-32 h-32 lg:w-40 lg:h-40" focusable="false"><use href="#i-home"/></svg></div>
                     </li>
-                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col">
                         <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></div>
                         <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Kontrola penzijního spoření</h3>
                         <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zjistíme realitu vašeho spoření a navrhneme efektivní zlepšení, která vám přinesou větší jistotu.</p>
@@ -759,7 +814,7 @@
 <!-- ============ /KALKULAČKY ============ -->
 
     <section id="kontakt" class="py-8 md:py-12 max-w-7xl mx-auto px-4 md:px-6">
-        <div class="bg-warm-text rounded-[2rem] md:rounded-[3rem] p-5 md:p-10 shadow-2xl flex flex-col lg:flex-row gap-8 border-2 md:border-4 border-white" data-aos="fade-up">
+        <div class="contact-card bg-warm-text rounded-[2rem] md:rounded-[3rem] p-5 md:p-10 shadow-2xl flex flex-col lg:flex-row gap-8 border-2 md:border-4 border-white" data-aos="fade-up">
 
             <div class="lg:w-1/2 flex flex-col text-white">
                 <h2 class="font-heading text-2xl md:text-4xl font-bold mb-6 leading-tight">Pojďme probrat vaše priority <br class="hidden md:block"> <span class="italic text-warm-sand font-light">a další kroky.</span></h2>
@@ -911,7 +966,7 @@
 
         if (window.AOS) {
             AOS.init({
-                duration: 1000,
+                duration: 800,
                 once: true,
                 offset: 50,
                 disable: () => reduceMotion.matches
