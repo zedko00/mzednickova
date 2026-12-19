@@ -96,7 +96,7 @@
     </script>
 
     <style>
-        html { scroll-padding-top: 6.5rem; }
+        html { scroll-padding-top: 6.5rem; overflow-x: clip; }
         body { background-color: #FFFBF7; color: #4A3E38; overflow-x: hidden; font-family: 'Inter', sans-serif; }
         h1, h2, h3, .font-heading { font-family: 'Lora', serif; }
 
@@ -404,7 +404,7 @@
         /* Hero: měkká záře za fotkou */
         .hero-glow {
             position: absolute;
-            inset: -4rem -10% 0;
+            inset: -4rem 0 0;
             z-index: -1;
             pointer-events: none;
             background:
@@ -516,10 +516,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @zednickova.finance" class="hidden md:flex w-10 h-10 items-center justify-center rounded-full text-warm-text hover:text-warm-link hover:bg-warm-sand/50 transition">
-                    <svg class="ico w-5 h-5" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
-                </a>
-                <button id="mobile-menu-btn" type="button" class="sm:hidden w-11 h-11 flex items-center justify-center rounded-full text-warm-text hover:bg-warm-sand/50 transition" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigační menu">
+                <button id="mobile-menu-btn" type="button" class="sm:hidden w-9 h-9 flex items-center justify-center rounded-full text-warm-text hover:bg-warm-sand/50 transition" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigační menu">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
