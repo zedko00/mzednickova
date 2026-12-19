@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Markéta Zedníčková – finanční poradenství v Boskovicích a Blansku. Pojištění, hypotéky, investice a finanční plánování srozumitelně a bez zbytečného chaosu.">
     <meta name="theme-color" content="#D29156">
+    <meta name="color-scheme" content="light">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="index, follow">
 
     <meta property="og:title" content="Markéta Zedníčková - Finance, které dají smysl">
@@ -30,6 +32,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
+    <noscript>
+        <style>[data-aos]{opacity:1!important;transform:none!important}</style>
+    </noscript>
 
     <script type="application/ld+json">
     {
@@ -60,7 +66,7 @@
             "opens": "09:00",
             "closes": "17:00"
         },
-        "sameAs": [],
+        "sameAs": ["https://www.instagram.com/finance.zednickova/"],
         "knowsAbout": ["Pojištění", "Hypotéky", "Penzijní spoření", "Investice", "Finanční poradenství"]
     }
     </script>
@@ -79,8 +85,9 @@
                             sand: '#F3E5D8',
                             accent: '#D29156',
                             accentDark: '#B4743C',
+                            link: '#A65D37',
                             text: '#4A3E38',
-                            subtle: '#8C7A6B'
+                            subtle: '#7A695B'
                         }
                     }
                 }
@@ -89,14 +96,46 @@
     </script>
 
     <style>
+        html { scroll-padding-top: 6.5rem; }
         body { background-color: #FFFBF7; color: #4A3E38; overflow-x: hidden; font-family: 'Inter', sans-serif; }
         h1, h2, h3, .font-heading { font-family: 'Lora', serif; }
+
+        /* Viditelný focus pro ovládání klávesnicí */
+        a:focus-visible, button:focus-visible, summary:focus-visible {
+            outline: 3px solid #A65D37;
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+        .form-input:focus-visible {
+            outline: 2px solid #D29156;
+            outline-offset: 2px;
+        }
+        #form-gdpr:focus-visible {
+            outline: 2px solid #D29156;
+            outline-offset: 2px;
+        }
+
+        /* Ikony (SVG sprite) */
+        .ico {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .ico-lg { stroke-width: 1; }
 
         .glass-nav {
             background: rgba(255, 251, 247, 0.8);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(210, 145, 86, 0.1);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-nav.is-scrolled {
+            background: rgba(255, 251, 247, 0.94);
+            box-shadow: 0 10px 30px -10px rgba(74, 62, 56, 0.2);
         }
 
         .nav-link { position: relative; }
@@ -105,12 +144,13 @@
             bottom: -4px; left: 0; background-color: #D29156; transform-origin: bottom right;
             transition: transform 0.3s ease-out;
         }
-        .nav-link:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+        .nav-link:hover::after,
+        .nav-link[aria-current="location"]::after { transform: scaleX(1); transform-origin: bottom left; }
 
         .premium-card {
             background: #ffffff;
             border: 1px solid rgba(210, 145, 86, 0.1);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
         }
         .premium-card:hover {
@@ -177,22 +217,65 @@
             object-position: 50% 10%;
         }
 
-        #form-status.success { color: #D29156; font-weight: bold; }
-        #form-status.error { color: #ef4444; font-weight: bold; }
+        #form-status { min-height: 1.25rem; }
+        #form-status.success { color: #E8B07F; font-weight: bold; }
+        #form-status.error { color: #FCA5A5; font-weight: bold; }
 
         .hidden-field { display: none !important; }
 
-        /* Services carousel */
-        #services-carousel {
+        /* Služby: na mobilu horizontální carousel, od md mřížka (jedna sada karet) */
+        #services-list {
+            position: relative;
             display: flex;
             gap: 16px;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
+            scroll-padding-left: 24px;
             -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            margin: 0 -24px;
             padding: 4px 24px 16px;
             scrollbar-width: none;
+            list-style: none;
         }
-        #services-carousel::-webkit-scrollbar { display: none; }
+        #services-list::-webkit-scrollbar { display: none; }
+        #services-list > .srv-card { flex: 0 0 280px; scroll-snap-align: start; }
+        @media (min-width: 768px) {
+            #services-list {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2rem;
+                overflow: visible;
+                scroll-snap-type: none;
+                margin: 0;
+                padding: 0;
+            }
+            #services-list > .srv-card { flex: initial; }
+            #services-list > .srv-wide { grid-column: span 2; }
+        }
+        @media (min-width: 1024px) {
+            #services-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        .srv-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            padding: 0 3px;
+            background: none;
+            border: 0;
+            cursor: pointer;
+        }
+        .srv-dot span {
+            display: block;
+            width: 6px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(74, 62, 56, 0.3);
+            transition: width 0.3s, background-color 0.3s;
+        }
+        .srv-dot[aria-current="true"] span { width: 18px; background: #D29156; }
 
         .swipe-hint {
             animation: swipeHand 2s ease-in-out infinite;
@@ -209,17 +292,14 @@
             color: white;
         }
         .form-input::placeholder {
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.6);
         }
         .form-input:focus {
-            border-color: rgba(210, 145, 86, 0.6);
-            outline: none;
+            border-color: rgba(210, 145, 86, 0.8);
             background: rgba(255, 255, 255, 0.1);
         }
-
-        .icon-emoji {
-            font-size: inherit;
-            line-height: 1;
+        .form-input[aria-invalid="true"] {
+            border-color: #FCA5A5;
         }
 
         /* Lazy loading indikátor */
@@ -229,7 +309,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #8C7A6B;
+            color: #7A695B;
             font-size: 14px;
         }
 
@@ -257,7 +337,7 @@
             top: 0;
             left: 0;
             right: 0;
-            background: #ef4444;
+            background: #b91c1c;
             color: white;
             padding: 12px 20px;
             text-align: center;
@@ -286,7 +366,7 @@
             left: -9999px;
             top: 0;
             z-index: 10001;
-            background: #D29156;
+            background: #A65D37;
             color: white;
             padding: 12px 20px;
             border-radius: 9999px;
@@ -305,9 +385,36 @@
             left: 12px;
             right: 12px;
         }
+
+        /* Respektování nastavení „omezit pohyb“ */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .premium-card:hover, .btn-premium:hover, .btn-cta-highlight:hover { transform: none; }
+        }
     </style>
 </head>
 <body class="antialiased">
+
+    <!-- SVG sprite ikon (nahrazuje emoji, vykresluje se stejně na všech zařízeních) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4 6v5.5c0 4.6 3.2 8.8 8 10 4.8-1.2 8-5.4 8-10V6l-8-3.5z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+            <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2v3M12 2v3"/></symbol>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+            <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+            <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M7 12h10"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></symbol>
+            <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+            <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+        </defs>
+    </svg>
 
     <a href="#hlavni-obsah" class="skip-link">Přeskočit na hlavní obsah</a>
 
@@ -316,7 +423,7 @@
     </div>
 
     <header class="fixed top-0 left-0 w-full z-50 px-3 pt-3 md:px-6 md:pt-6">
-        <nav class="glass-nav max-w-7xl mx-auto rounded-full px-4 py-2.5 md:px-6 md:py-3 flex justify-between items-center shadow-lg border border-white/40 relative">
+        <nav id="site-nav" aria-label="Hlavní navigace" class="glass-nav max-w-7xl mx-auto rounded-full px-4 py-2.5 md:px-6 md:py-3 flex justify-between items-center shadow-lg border border-white/40 relative">
             <a href="#" class="logo font-heading text-xl sm:text-2xl md:text-xl font-bold tracking-tight text-warm-text whitespace-nowrap">
                 Markéta Zedníčková<span class="text-warm-accent font-sans">.</span>
             </a>
@@ -328,7 +435,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button id="mobile-menu-btn" type="button" class="sm:hidden w-9 h-9 flex items-center justify-center rounded-full text-warm-text hover:bg-warm-sand/50 transition" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigační menu">
+                <button id="mobile-menu-btn" type="button" class="sm:hidden w-11 h-11 flex items-center justify-center rounded-full text-warm-text hover:bg-warm-sand/50 transition" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigační menu">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
@@ -340,9 +447,9 @@
                 </a>
             </div>
 
-            <div id="mobile-menu" class="hidden sm:hidden glass-nav rounded-2xl p-4 flex flex-col gap-1 shadow-xl border border-white/40" role="menu" aria-label="Mobilní navigace">
-                <a href="#sluzby" role="menuitem" class="px-3 py-2.5 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">Služby</a>
-                <a href="#o-mne" role="menuitem" class="px-3 py-2.5 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">O mně</a>
+            <div id="mobile-menu" class="hidden sm:hidden glass-nav rounded-2xl p-4 flex flex-col gap-1 shadow-xl border border-white/40">
+                <a href="#sluzby" class="px-3 py-3 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">Služby</a>
+                <a href="#o-mne" class="px-3 py-3 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">O mně</a>
             </div>
         </nav>
     </header>
@@ -351,7 +458,7 @@
 
     <section class="relative px-6 pt-24 pb-12 md:pt-48 md:pb-32 max-w-7xl mx-auto flex flex-col md:flex-row items-center">
         <div class="w-full md:w-1/2 md:pr-12 text-center md:text-left" data-aos="fade-right">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-[#F3E5D8] text-warm-accent text-[10px] md:text-xs font-semibold tracking-widest uppercase mb-4">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-[#F3E5D8] text-warm-link text-[10px] md:text-xs font-semibold tracking-widest uppercase mb-4">
                 Lidský přístup k financím
             </span>
             <h1 class="font-heading text-3xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight text-warm-text">
@@ -361,20 +468,20 @@
                 Stavíme vaši budoucnost na pevných a srozumitelných základech. Bez tlaku a zbytečného chaosu.
             </p>
 
-            <div class="flex flex-wrap justify-center md:justify-start gap-3 mb-8">
-                <div class="flex items-center gap-2 text-warm-text/80 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
-                    <span class="text-sm icon-emoji" aria-hidden="true">📍</span>
+            <ul class="flex flex-wrap justify-center md:justify-start gap-3 mb-8" role="list">
+                <li class="flex items-center gap-2 text-warm-text/90 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
+                    <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>
                     <span class="text-[11px] md:text-xs font-medium uppercase tracking-wider">Boskovice, Blansko a okolí</span>
-                </div>
-                <div class="flex items-center gap-2 text-warm-text/80 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
-                    <span class="text-sm icon-emoji" aria-hidden="true">🚗</span>
+                </li>
+                <li class="flex items-center gap-2 text-warm-text/90 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
+                    <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-car"/></svg>
                     <span class="text-[11px] md:text-xs font-medium uppercase tracking-wider">Přijedu za vámi</span>
-                </div>
-                <div class="flex items-center gap-2 text-warm-text/80 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
-                    <span class="text-sm icon-emoji" aria-hidden="true">💻</span>
+                </li>
+                <li class="flex items-center gap-2 text-warm-text/90 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
+                    <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-laptop"/></svg>
                     <span class="text-[11px] md:text-xs font-medium uppercase tracking-wider">Lze řešit i online</span>
-                </div>
-            </div>
+                </li>
+            </ul>
 
             <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
                 <a href="#sluzby" class="px-8 py-3.5 md:py-4 btn-premium rounded-full text-base md:text-lg font-semibold inline-block text-center">Moje služby</a>
@@ -383,9 +490,22 @@
         </div>
         <div class="w-full md:w-1/2 mt-12 md:mt-0 relative" data-aos="zoom-in" data-aos-delay="200">
             <div class="w-60 h-60 sm:w-80 sm:h-80 md:w-[480px] md:h-[480px] bg-[#F3E5D8] rounded-full flex items-center justify-center mx-auto border-[8px] md:border-[12px] border-white shadow-2xl relative z-10 overflow-hidden">
-                <img src="markéta_profil.png" alt="Markéta Zedníčková – finanční poradkyně" width="480" height="480" class="w-full h-full hero-image-fit" loading="eager" fetchpriority="high">
+                <img src="markéta_profil.png" alt="Markéta Zedníčková – finanční poradkyně" width="480" height="480" class="w-full h-full hero-image-fit" loading="eager" decoding="async" fetchpriority="high">
             </div>
-            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-warm-accent/10 rounded-full blur-3xl z-0"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-warm-accent/10 rounded-full blur-3xl z-0" aria-hidden="true"></div>
+        </div>
+    </section>
+
+    <!-- MOTTA -->
+    <section class="py-8 md:py-10 bg-warm-sand/40 border-y border-warm-sand/70">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-center gap-3 md:gap-10 text-center" data-aos="fade-up">
+            <p class="font-heading text-2xl md:text-3xl font-semibold text-warm-text">
+                Finance <span class="italic text-warm-link font-normal">jednoduše</span>
+            </p>
+            <span class="hidden md:block w-1.5 h-1.5 rounded-full bg-warm-accent" aria-hidden="true"></span>
+            <p class="font-heading text-2xl md:text-3xl font-semibold text-warm-text">
+                Lepší finance <span class="italic text-warm-link font-normal">= větší svoboda</span>
+            </p>
         </div>
     </section>
 
@@ -396,10 +516,10 @@
                 <div class="relative md:col-span-5 min-h-[400px] md:min-h-0 order-2 md:order-1" data-aos="fade-up">
                     <div class="absolute inset-0 z-10">
                         <div class="w-full h-full bg-[#F3E5D8] rounded-[2rem] md:rounded-[3rem] border-4 md:border-8 border-white shadow-xl overflow-hidden">
-                             <img src="makina_foto_2.JPG" alt="Markéta Zedníčková v kanceláři" width="600" height="600" class="w-full h-full object-cover" loading="lazy">
+                             <img src="makina_foto_2.JPG" alt="Markéta Zedníčková v kanceláři" width="600" height="600" class="w-full h-full object-cover" loading="lazy" decoding="async">
                         </div>
                     </div>
-                    <div class="absolute top-4 left-4 -bottom-4 -right-4 border-2 border-warm-sand rounded-[2rem] md:rounded-[3rem] z-0"></div>
+                    <div class="absolute top-4 left-4 -bottom-4 -right-4 border-2 border-warm-sand rounded-[2rem] md:rounded-[3rem] z-0" aria-hidden="true"></div>
                 </div>
 
                 <div class="md:col-span-7 flex flex-col justify-between py-4 order-1 md:order-2" data-aos="fade-up">
@@ -436,116 +556,87 @@
                 <p class="text-base md:text-lg text-warm-subtle max-w-2xl mx-auto">Vše, co potřebujete pro zdravé finance, pod jednou střechou a srozumitelně.</p>
             </div>
 
-            <div class="block md:hidden -mx-6 relative" data-aos="fade-up">
-                <div id="swipe-indicator" class="absolute -top-8 right-8 text-warm-accent/60 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest swipe-hint z-20">
+            <div class="relative">
+                <div id="swipe-indicator" class="md:hidden absolute -top-8 right-0 text-warm-link/70 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest swipe-hint z-20" aria-hidden="true">
                     <span>Swipe</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                 </div>
-                <div id="services-carousel">
-                    <div class="premium-card p-7 rounded-[2rem] flex flex-col flex-shrink-0 w-[280px]" style="scroll-snap-align:start;">
-                        <div class="w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20"><span class="text-3xl icon-emoji" aria-hidden="true">🛡️</span></div>
-                        <h3 class="font-heading text-xl font-bold mb-4 text-warm-text">Životní a neživotní pojištění</h3>
-                        <p class="text-warm-subtle text-sm leading-relaxed mb-6 flex-grow">Ochrana, když život neplánuje podle vás. Nastavíme pojistku tak, aby chránila to nejcennější – rodinu a váš klidný spánek.</p>
-                        <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                    </div>
-                    <div class="premium-card p-7 rounded-[2rem] flex flex-col flex-shrink-0 w-[280px]" style="scroll-snap-align:start;">
-                        <div class="w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20"><span class="text-3xl icon-emoji" aria-hidden="true">📈</span></div>
-                        <h3 class="font-heading text-xl font-bold mb-4 text-warm-text">Investice a dlouhodobé spoření</h3>
-                        <p class="text-warm-subtle text-sm leading-relaxed mb-6 flex-grow">Zhodnocujte peníze chytře. Vybereme strategii, která odpovídá vašemu tempu, ať už začínáte, nebo už budujete kapitál.</p>
-                        <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                    </div>
-                    <div class="premium-card p-7 rounded-[2rem] flex flex-col flex-shrink-0 w-[280px]" style="scroll-snap-align:start;">
-                        <div class="w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20"><span class="text-3xl icon-emoji" aria-hidden="true">☕</span></div>
-                        <h3 class="font-heading text-xl font-bold mb-4 text-warm-text">Finanční rezerva a důchod</h3>
-                        <p class="text-warm-subtle text-sm leading-relaxed mb-6 flex-grow">Vytvoříme plán, který vám pomůže vytvořit vlastní finanční rezervu na důchod a lépe se připravit na budoucnost.</p>
-                        <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                    </div>
-                    <div class="premium-card p-7 rounded-[2rem] flex flex-col flex-shrink-0 w-[280px]" style="scroll-snap-align:start;border-color:rgba(210,145,86,0.4);">
-                        <span class="inline-block px-3 py-1 rounded-full bg-warm-sand text-warm-accent text-xs font-medium mb-4 border border-warm-accent/10">Nejoblíbenější</span>
-                        <div class="w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20"><span class="text-3xl icon-emoji" aria-hidden="true">🏠</span></div>
-                        <h3 class="font-heading text-xl font-bold mb-4 text-warm-text">Hypotéky a vlastní bydlení</h3>
-                        <p class="text-warm-subtle text-sm leading-relaxed mb-6 flex-grow">Stavíte, kupujete nebo chcete platit méně? Porovnáme trh a najdeme řešení, které vám nebude svazovat ruce.</p>
-                        <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                    </div>
-                    <div class="premium-card p-7 rounded-[2rem] flex flex-col flex-shrink-0 w-[280px]" style="scroll-snap-align:start;">
-                        <div class="w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20"><span class="text-3xl icon-emoji" aria-hidden="true">🔍</span></div>
-                        <h3 class="font-heading text-xl font-bold mb-4 text-warm-text">Kontrola penzijního spoření</h3>
-                        <p class="text-warm-subtle text-sm leading-relaxed mb-6 flex-grow">Zjistíme realitu vašeho spoření a navrhneme efektivní zlepšení, která vám přinesou větší jistotu.</p>
-                        <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                    </div>
-                </div>
-                <div id="srv-dots" style="display:flex;justify-content:center;gap:6px;margin-top:8px;padding-bottom:4px;"></div>
-            </div>
 
-            <div class="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                <div class="premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up">
-                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20"><span class="text-3xl md:text-4xl icon-emoji" aria-hidden="true">🛡️</span></div>
-                    <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Životní a neživotní pojištění</h3>
-                    <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Ochrana, když život neplánuje podle vás. Nastavíme pojistku tak, aby chránila to nejcennější – rodinu a váš klidný spánek.</p>
-                    <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                </div>
-                <div class="premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20"><span class="text-3xl md:text-4xl icon-emoji" aria-hidden="true">📈</span></div>
-                    <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Investice a dlouhodobé spoření</h3>
-                    <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zhodnocujte peníze chytře. Vybereme strategii, která odpovídá vašemu tempu, ať už začínáte, nebo už budujete kapitál.</p>
-                    <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                </div>
-                <div class="premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20"><span class="text-3xl md:text-4xl icon-emoji" aria-hidden="true">☕</span></div>
-                    <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Finanční rezerva a důchod</h3>
-                    <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Vytvoříme plán, který vám pomůže vytvořit vlastní finanční rezervu na důchod a lépe se připravit na budoucnost.</p>
-                    <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                </div>
-                <div class="premium-card p-10 rounded-[2rem] md:col-span-2 flex flex-col sm:flex-row items-center gap-8 bg-white border-warm-accent/10" data-aos="fade-up">
-                    <div class="flex-grow">
-                        <span class="inline-block px-3 py-1 rounded-full bg-warm-sand text-warm-accent text-xs font-medium mb-3 border border-warm-accent/10">Nejoblíbenější</span>
-                        <h3 class="font-heading text-3xl font-bold mb-4 text-warm-text">Hypotéky a vlastní bydlení</h3>
-                        <p class="text-warm-subtle text-base leading-relaxed mb-0">Stavíte, kupujete nebo chcete platit méně? Porovnáme trh a najdeme řešení, které vám nebude svazovat ruce.</p>
-                    </div>
-                    <div class="text-9xl md:text-[10rem] text-warm-accent icon-emoji" aria-hidden="true">🏠</div>
-                </div>
-                <div class="premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20"><span class="text-3xl md:text-4xl icon-emoji" aria-hidden="true">🔍</span></div>
-                    <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Kontrola penzijního spoření</h3>
-                    <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zjistíme realitu vašeho spoření a navrhneme efektivní zlepšení, která vám přinesou větší jistotu.</p>
-                    <a href="#kontakt" class="text-warm-accent font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
-                </div>
+                <ul id="services-list" role="list">
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></div>
+                        <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Životní a neživotní pojištění</h3>
+                        <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Ochrana, když život neplánuje podle vás. Nastavíme pojistku tak, aby chránila to nejcennější – rodinu a váš klidný spánek.</p>
+                        <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
+                    </li>
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-trend"/></svg></div>
+                        <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Investice a dlouhodobé spoření</h3>
+                        <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zhodnocujte peníze chytře. Vybereme strategii, která odpovídá vašemu tempu, ať už začínáte, nebo už budujete kapitál.</p>
+                        <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
+                    </li>
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="200">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-coffee"/></svg></div>
+                        <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Finanční rezerva a důchod</h3>
+                        <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Vytvoříme plán, který vám pomůže vytvořit vlastní finanční rezervu na důchod a lépe se připravit na budoucnost.</p>
+                        <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
+                    </li>
+                    <li class="srv-card srv-wide premium-card p-7 md:p-10 rounded-[2rem] flex flex-col md:flex-row md:items-center md:gap-8" data-aos="fade-up">
+                        <div class="flex-grow flex flex-col md:block">
+                            <span class="inline-block self-start px-3 py-1 rounded-full bg-warm-sand text-warm-link text-xs font-medium mb-4 md:mb-3 border border-warm-accent/10">Nejoblíbenější</span>
+                            <div class="md:hidden w-14 h-14 rounded-2xl bg-[#F3E5D8] flex items-center justify-center mb-6 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7" aria-hidden="true" focusable="false"><use href="#i-home"/></svg></div>
+                            <h3 class="font-heading text-xl md:text-3xl font-bold mb-4 text-warm-text">Hypotéky a vlastní bydlení</h3>
+                            <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 md:mb-0 flex-grow">Stavíte, kupujete nebo chcete platit méně? Porovnáme trh a najdeme řešení, které vám nebude svazovat ruce.</p>
+                            <a href="#kontakt" class="md:hidden text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
+                        </div>
+                        <div class="hidden md:block text-warm-accent" aria-hidden="true"><svg class="ico ico-lg w-32 h-32 lg:w-40 lg:h-40" focusable="false"><use href="#i-home"/></svg></div>
+                    </li>
+                    <li class="srv-card premium-card p-7 md:p-9 rounded-[2rem] flex flex-col" data-aos="fade-up" data-aos-delay="100">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl md:rounded-3xl bg-[#F3E5D8] flex items-center justify-center mb-6 md:mb-8 border border-warm-accent/20 text-warm-link"><svg class="ico w-7 h-7 md:w-8 md:h-8" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></div>
+                        <h3 class="font-heading text-xl md:text-2xl font-bold mb-4 text-warm-text">Kontrola penzijního spoření</h3>
+                        <p class="text-warm-subtle text-sm md:text-base leading-relaxed mb-6 flex-grow">Zjistíme realitu vašeho spoření a navrhneme efektivní zlepšení, která vám přinesou větší jistotu.</p>
+                        <a href="#kontakt" class="text-warm-link font-semibold inline-flex items-center group text-sm">Zjistit více <span class="group-hover:translate-x-1.5 transition-transform ml-1.5" aria-hidden="true">→</span></a>
+                    </li>
+                </ul>
+
+                <div id="srv-dots" class="md:hidden flex justify-center mt-2"></div>
             </div>
         </div>
     </section>
 
-<!-- ============ KALKULAČKY: vložit před <section id="kontakt"> ============ -->
+<!-- ============ KALKULAČKY ============ -->
 <section id="kalkulacky" class="py-12 md:py-16 bg-white">
     <style>
         #kalkulacky .kc-card{width:100%;background:#FFFBF7;border:1px solid rgba(210,145,86,.15);border-radius:2rem;padding:20px}
         @media(min-width:768px){#kalkulacky .kc-card{padding:40px}}
         #kalkulacky .kc-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
-        #kalkulacky .kc-tab{padding:8px 18px;border-radius:9999px;border:0;cursor:pointer;font:600 13px 'Inter',sans-serif;color:#4A3E38;background:rgba(243,229,216,.5);transition:background .3s}
+        #kalkulacky .kc-tab{padding:10px 18px;border-radius:9999px;border:0;cursor:pointer;font:600 13px 'Inter',sans-serif;color:#4A3E38;background:rgba(243,229,216,.5);transition:background .3s}
         #kalkulacky .kc-tab:hover{background:#F3E5D8}
         #kalkulacky .kc-tab[aria-selected="true"]{background:#D29156;color:#fff;box-shadow:0 4px 14px 0 rgba(210,145,86,.3)}
         #kalkulacky .kc-grid{display:grid;grid-template-columns:1fr;gap:20px}
         @media(min-width:768px){#kalkulacky .kc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}}
         #kalkulacky .kc-field{margin-bottom:12px}
-        #kalkulacky .kc-field label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:13px;color:#4A3E38;margin-bottom:4px}
+        #kalkulacky .kc-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+        #kalkulacky .kc-head label{font-weight:600;font-size:13px;color:#4A3E38}
         #kalkulacky .kc-val{display:flex;align-items:center;gap:4px;font-weight:400}
-        #kalkulacky .kc-val input{width:88px;padding:4px 8px;border:1.5px solid #F3E5D8;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#4A3E38;text-align:right}
+        #kalkulacky .kc-val input{width:96px;padding:4px 8px;border:1.5px solid #E2CDB9;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:#4A3E38;text-align:right}
         #kalkulacky .kc-val input:focus{outline:none;border-color:#D29156}
-        #kalkulacky .kc-unit{color:#8C7A6B;font-size:12px;min-width:20px}
+        #kalkulacky .kc-unit{color:#7A695B;font-size:12px;min-width:20px}
         #kalkulacky input[type=range]{width:100%;accent-color:#D29156;margin:0}
         #kalkulacky .kc-res{background:#fff;border:1px solid #F3E5D8;border-radius:1.25rem;padding:16px}
         #kalkulacky .kc-big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
-        #kalkulacky .kc-big span{display:block;color:#8C7A6B;font-size:11px;line-height:1.3}
+        #kalkulacky .kc-big span{display:block;color:#7A695B;font-size:11px;line-height:1.3}
         #kalkulacky .kc-big strong{font:700 1.15rem 'Lora',serif;font-variant-numeric:tabular-nums}
-        #kalkulacky .kc-big div:first-child strong{color:#B4743C}
+        #kalkulacky .kc-big div:first-child strong{color:#A65D37}
         #kalkulacky .kc-big div:last-child strong{color:#4A3E38}
         #kalkulacky svg{width:100%;height:auto;display:block}
-        #kalkulacky .kc-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#8C7A6B;margin:4px 0 8px}
+        #kalkulacky .kc-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#7A695B;margin:4px 0 8px}
         #kalkulacky .kc-legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle;border-radius:2px}
         #kalkulacky table{width:100%;border-collapse:collapse;font-size:12px;color:#4A3E38}
         #kalkulacky td{padding:5px 0;border-top:1px solid #F3E5D8}
         #kalkulacky td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-        #kalkulacky .kc-note{margin:12px 0 0;padding:0 8px;text-align:center;font-size:11px;color:#8C7A6B;line-height:1.5}
-        #kalkulacky .kc-tab:focus-visible,#kalkulacky input:focus-visible{outline:2px solid #D29156;outline-offset:2px}
+        #kalkulacky .kc-note{margin:12px 0 0;padding:0 8px;text-align:center;font-size:11px;color:#7A695B;line-height:1.5}
+        #kalkulacky .kc-tab:focus-visible,#kalkulacky input:focus-visible{outline:2px solid #A65D37;outline-offset:2px}
     </style>
 
     <div class="max-w-7xl mx-auto px-6">
@@ -556,10 +647,10 @@
 
         <div class="kc-card" data-aos="fade-up">
             <div class="kc-tabs" role="tablist" aria-label="Výběr kalkulačky" id="kc-tabs"></div>
-            <div class="kc-grid">
+            <div class="kc-grid" id="kc-panel" role="tabpanel" aria-labelledby="kc-tab-0">
                 <div id="kc-fields"></div>
-                <div class="kc-res" aria-live="polite">
-                    <div class="kc-big" id="kc-big"></div>
+                <div class="kc-res">
+                    <div class="kc-big" id="kc-big" aria-live="polite"></div>
                     <svg id="kc-chart" viewBox="0 0 560 200" role="img" aria-label="Graf vývoje v čase"></svg>
                     <div class="kc-legend" id="kc-legend"></div>
                     <table id="kc-rows"></table>
@@ -618,9 +709,9 @@
             for(var k=0;k<nice.length;k++){if(nice[k]*st>=max){max=nice[k]*st;break}}
             var x=function(y){return L+(W-L-R)*y/r.Y},yy=function(v){return T+(H-T-B)*(1-v/max)},s='';
             for(var g=0;g<=4;g++){var v=max*g/4,py=yy(v),lab=v===0?'0':v>=1e6?(v/1e6).toLocaleString('cs-CZ',{maximumFractionDigits:1})+' mil.':nf.format(v/1000)+' tis.';
-                s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py+'" y2="'+py+'" stroke="#F3E5D8"/><text x="'+(L-6)+'" y="'+(py+4)+'" text-anchor="end" font-size="10" fill="#8C7A6B">'+lab+'</text>'}
+                s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py+'" y2="'+py+'" stroke="#F3E5D8"/><text x="'+(L-6)+'" y="'+(py+4)+'" text-anchor="end" font-size="10" fill="#7A695B">'+lab+'</text>'}
             var tk=r.Y<=10?1:r.Y<=20?2:r.Y<=30?5:10;
-            for(var t=0;t<=r.Y;t+=tk)s+='<text x="'+x(t)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#8C7A6B">'+t+'</text>';
+            for(var t=0;t<=r.Y;t+=tk)s+='<text x="'+x(t)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#7A695B">'+t+'</text>';
             r.series.forEach(function(sr){s+='<polyline fill="none" stroke="'+sr[1]+'" stroke-width="'+sr[2]+'" stroke-linejoin="round" points="'+r.pts.map(function(p){return x(p.y).toFixed(1)+','+yy(p[sr[0]]).toFixed(1)}).join(' ')+'"/>'});
             $('kc-chart').innerHTML=s}
 
@@ -633,21 +724,34 @@
 
         function build(){
             $('kc-fields').innerHTML=calcs[cur].fields.map(function(f){
-                return '<div class="kc-field"><label for="kc-'+f[0]+'">'+f[1]+' <span class="kc-val"><input type="number" id="kc-'+f[0]+'-n" min="'+f[3]+'" max="'+f[6]+'" step="'+f[5]+'"><span class="kc-unit">'+f[2]+'</span></span></label><input type="range" id="kc-'+f[0]+'" min="'+f[3]+'" max="'+f[4]+'" step="'+f[5]+'"></div>'}).join('');
+                return '<div class="kc-field"><div class="kc-head"><label for="kc-'+f[0]+'">'+f[1]+'</label><span class="kc-val"><input type="number" inputmode="decimal" id="kc-'+f[0]+'-n" aria-label="'+f[1]+' ('+f[2]+')" min="'+f[3]+'" max="'+f[6]+'" step="'+f[5]+'"><span class="kc-unit" aria-hidden="true">'+f[2]+'</span></span></div><input type="range" id="kc-'+f[0]+'" min="'+f[3]+'" max="'+f[4]+'" step="'+f[5]+'"></div>'}).join('');
             calcs[cur].fields.forEach(function(f){
                 var r=$('kc-'+f[0]),n=$('kc-'+f[0]+'-n'),id=f[0];
                 r.value=vals[cur][id];n.value=vals[cur][id];
-                var set=function(x){var q=parseFloat(x);vals[cur][id]=isNaN(q)?0:Math.max(0,q);update()};
+                var set=function(x){var q=parseFloat(x);q=isNaN(q)?0:Math.max(0,Math.min(f[6],q));vals[cur][id]=q;update()};
                 r.addEventListener('input',function(){n.value=r.value;set(r.value)});
                 n.addEventListener('input',function(){r.value=n.value;set(n.value)})});
             update()}
 
-        $('kc-tabs').innerHTML=calcs.map(function(c,i){return '<button type="button" class="kc-tab" role="tab" aria-selected="'+(i===0)+'" data-i="'+i+'">'+c.name+'</button>'}).join('');
+        $('kc-tabs').innerHTML=calcs.map(function(c,i){return '<button type="button" class="kc-tab" role="tab" id="kc-tab-'+i+'" aria-controls="kc-panel" aria-selected="'+(i===0)+'" tabindex="'+(i===0?0:-1)+'" data-i="'+i+'">'+c.name+'</button>'}).join('');
+        var tabs=[].slice.call(document.querySelectorAll('#kc-tabs .kc-tab'));
+        function select(i,focus){
+            cur=i;
+            tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});
+            $('kc-panel').setAttribute('aria-labelledby','kc-tab-'+i);
+            if(focus)tabs[i].focus();
+            build()}
         $('kc-tabs').addEventListener('click',function(e){
             var b=e.target.closest('.kc-tab');if(!b)return;
-            cur=+b.getAttribute('data-i');
-            Array.prototype.forEach.call(document.querySelectorAll('#kc-tabs .kc-tab'),function(t,i){t.setAttribute('aria-selected',i===cur)});
-            build()});
+            select(+b.getAttribute('data-i'),false)});
+        $('kc-tabs').addEventListener('keydown',function(e){
+            var i=cur,n=tabs.length;
+            if(e.key==='ArrowRight')i=(cur+1)%n;
+            else if(e.key==='ArrowLeft')i=(cur-1+n)%n;
+            else if(e.key==='Home')i=0;
+            else if(e.key==='End')i=n-1;
+            else return;
+            e.preventDefault();select(i,true)});
         build();
     })();
     </script>
@@ -665,14 +769,14 @@
 
                     <div class="space-y-4">
                         <a href="tel:+420606055750" class="flex items-center gap-4 group">
-                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-warm-accent transition-all duration-300">
-                                <span class="text-lg icon-emoji" aria-hidden="true">📞</span>
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-warm-accent transition-all duration-300 text-warm-sand group-hover:text-white">
+                                <svg class="ico w-5 h-5" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>
                             </div>
                             <span class="text-warm-sand group-hover:text-white transition-colors font-medium">+420 606 055 750</span>
                         </a>
                         <a href="#" id="email-link" rel="nofollow" class="flex items-center gap-4 group">
-                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-warm-accent transition-all duration-300">
-                                <span class="text-lg icon-emoji" aria-hidden="true">✉️</span>
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-warm-accent transition-all duration-300 text-warm-sand group-hover:text-white">
+                                <svg class="ico w-5 h-5" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
                             </div>
                             <span id="email-text" class="text-warm-sand group-hover:text-white transition-colors font-medium">Zobrazit e-mail</span>
                         </a>
@@ -683,32 +787,34 @@
                     <form id="contact-form" action="https://formspree.io/f/xqegryno" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4 font-sans" novalidate>
                         <input type="hidden" name="_subject" value="Nová zpráva z webu Zednickova.cz">
                         <input type="hidden" name="_captcha" value="false">
-                        <input type="text" name="honeypot" class="hidden-field" tabindex="-1" autocomplete="off">
-
-                        <div class="col-span-2 sm:col-span-1">
-                            <label for="form-name" class="block text-xs font-semibold text-warm-sand/80 uppercase tracking-wider mb-1.5 ml-1">Jméno *</label>
-                            <input type="text" id="form-name" name="name" required placeholder="Vaše jméno" class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
+                        <div class="hidden-field" aria-hidden="true">
+                            <input type="text" name="_gotcha" id="form-gotcha" tabindex="-1" autocomplete="off">
                         </div>
 
                         <div class="col-span-2 sm:col-span-1">
-                            <label for="form-phone" class="block text-xs font-semibold text-warm-sand/80 uppercase tracking-wider mb-1.5 ml-1">Telefon *</label>
-                            <input type="tel" id="form-phone" name="phone" required inputmode="tel" placeholder="+420..." class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
+                            <label for="form-name" class="block text-xs font-semibold text-warm-sand/90 uppercase tracking-wider mb-1.5 ml-1">Jméno *</label>
+                            <input type="text" id="form-name" name="name" required autocomplete="name" placeholder="Vaše jméno" class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
+                        </div>
+
+                        <div class="col-span-2 sm:col-span-1">
+                            <label for="form-phone" class="block text-xs font-semibold text-warm-sand/90 uppercase tracking-wider mb-1.5 ml-1">Telefon *</label>
+                            <input type="tel" id="form-phone" name="phone" required inputmode="tel" autocomplete="tel" placeholder="+420..." class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
                         </div>
 
                         <div class="col-span-2">
-                            <label for="form-email" class="block text-xs font-semibold text-warm-sand/80 uppercase tracking-wider mb-1.5 ml-1">E-mail *</label>
-                            <input type="email" id="form-email" name="email" required placeholder="email@seznam.cz" class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
+                            <label for="form-email" class="block text-xs font-semibold text-warm-sand/90 uppercase tracking-wider mb-1.5 ml-1">E-mail *</label>
+                            <input type="email" id="form-email" name="email" required autocomplete="email" placeholder="email@seznam.cz" class="form-input w-full rounded-xl p-3 text-white outline-none transition text-sm" aria-required="true">
                         </div>
 
                         <div class="col-span-2">
-                            <label for="form-message" class="block text-xs font-semibold text-warm-sand/80 uppercase tracking-wider mb-1.5 ml-1">Zpráva *</label>
+                            <label for="form-message" class="block text-xs font-semibold text-warm-sand/90 uppercase tracking-wider mb-1.5 ml-1">Zpráva *</label>
                             <textarea id="form-message" name="message" required placeholder="V čem vám mohu pomoci?" class="form-input w-full rounded-xl p-3 text-white outline-none h-24 transition resize-none text-sm" aria-required="true"></textarea>
                         </div>
 
                         <div class="col-span-2">
                             <label for="form-gdpr" class="flex items-start gap-3 cursor-pointer group">
-                                <input type="checkbox" id="form-gdpr" name="gdpr" required class="w-5 h-5 mt-0.5 rounded border-2 border-white/20 bg-white/5 checked:bg-warm-accent checked:border-warm-accent cursor-pointer transition focus:ring-0 flex-shrink-0" aria-required="true">
-                                <span class="text-[11px] md:text-xs text-warm-sand/70 leading-snug">
+                                <input type="checkbox" id="form-gdpr" name="gdpr" required class="w-5 h-5 mt-0.5 rounded border-2 border-white/30 bg-white/5 checked:bg-warm-accent checked:border-warm-accent cursor-pointer transition focus:ring-0 flex-shrink-0" aria-required="true">
+                                <span class="text-[11px] md:text-xs text-warm-sand/80 leading-snug">
                                     Souhlasím se <a href="https://www.zfpgroup.cz/getContentAsset/ed9ea719-cae3-4cba-aeb4-c4f58b6fe0bc/1f304fa2-3c33-4679-a12e-164d6cb4606e/ZasadyZpracovaniOsobnichUdaju_231220_VS_2024.pdf?language=cs-CZ" target="_blank" rel="noopener noreferrer" class="text-warm-accent hover:text-white transition underline">zpracováním osobních údajů</a> *
                                 </span>
                             </label>
@@ -718,14 +824,14 @@
                             Odeslat zprávu
                         </button>
                     </form>
-                    <p id="form-status" class="mt-3 text-center hidden text-warm-sand text-xs" role="status" aria-live="polite"></p>
+                    <p id="form-status" class="mt-3 text-center text-warm-sand text-xs" role="status" aria-live="polite" tabindex="-1"></p>
                 </div>
             </div>
 
             <div class="lg:w-1/2 flex flex-col gap-6">
                 <div class="map-container relative w-full overflow-hidden rounded-[1.5rem] md:rounded-[2rem] flex-grow">
                     <div id="map-placeholder" class="lazy-iframe absolute inset-0 z-0">
-                        <span class="text-xs uppercase tracking-widest font-semibold opacity-50">Načítání mapy...</span>
+                        <span class="text-xs uppercase tracking-widest font-semibold opacity-60">Načítání mapy...</span>
                     </div>
                     <iframe id="contact-map"
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2580.946377755831!2d16.659163276873!3d49.48554215640304!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4712957111451d4d%3A0x3348005396556b6!2sKomensk%C3%A9ho%20295%2F44%2C%20680%2001%20Boskovice!5e0!3m2!1scs!2scz!4v1710000000000!5m2!1scs!2scz"
@@ -737,11 +843,11 @@
                     </iframe>
                     <div class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-warm-sand/20 z-20 font-sans md:max-w-[280px]">
                         <p class="font-bold text-warm-text text-sm mb-2 flex items-center gap-2">
-                            <span class="icon-emoji">📍</span> Kde mě najdete?
+                            <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg> Kde mě najdete?
                         </p>
                         <p class="text-xs text-warm-subtle leading-relaxed">
                             Kancelář Boskovice<br>
-                            <span class="text-warm-accent font-medium">Parkování je možné přímo u objektu.</span>
+                            <span class="text-warm-link font-medium">Parkování je možné přímo u objektu.</span>
                         </p>
                     </div>
                 </div>
@@ -750,20 +856,20 @@
                     <div class="flex gap-4">
                         <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 hover:bg-white/10 transition-all duration-300 flex-1">
                             <div class="w-10 h-10 rounded-xl bg-[#003F7A] flex items-center justify-center flex-shrink-0 shadow-inner">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" stroke="white" stroke-width="1.5"/><path d="M3 10h18" stroke="white" stroke-width="1.5"/></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2" stroke="white" stroke-width="1.5"/><path d="M3 10h18" stroke="white" stroke-width="1.5"/></svg>
                             </div>
                             <div>
                                 <p class="text-white font-bold text-xs">ČNB</p>
-                                <p class="text-warm-sand/50 text-[10px]">Licencovaný poradce</p>
+                                <p class="text-warm-sand/70 text-[10px]">Licencovaný poradce</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 hover:bg-white/10 transition-all duration-300 flex-1">
                             <div class="w-10 h-10 rounded-xl bg-warm-accent flex items-center justify-center flex-shrink-0 shadow-inner">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" stroke="white" stroke-width="1.5"/></svg>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" stroke="white" stroke-width="1.5"/></svg>
                             </div>
                             <div>
                                 <p class="text-white font-bold text-xs">ZFP</p>
-                                <p class="text-warm-sand/50 text-[10px]">Akreditované zázemí</p>
+                                <p class="text-warm-sand/70 text-[10px]">Akreditované zázemí</p>
                             </div>
                         </div>
                     </div>
@@ -779,28 +885,38 @@
             <p class="font-heading text-lg font-bold text-warm-text mb-3">Markéta Zedníčková</p>
             <p class="mb-4">IČO: 88313531 | Vázaný zástupce společnosti ZFP akademie, a.s.<br><span>Sídlo: Žďár 185, 67902 Rájec-Jestřebí</span></p>
             <p class="mb-6">
-                <a href="https://www.zfpgroup.cz/getContentAsset/ed9ea719-cae3-4cba-aeb4-c4f58b6fe0bc/1f304fa2-3c33-4679-a12e-164d6cb4606e/ZasadyZpracovaniOsobnichUdaju_231220_VS_2024.pdf?language=cs-CZ" target="_blank" rel="noopener noreferrer" class="text-warm-accent hover:underline">Zpracování osobních údajů (GDPR)</a>
+                <a href="https://www.zfpgroup.cz/getContentAsset/ed9ea719-cae3-4cba-aeb4-c4f58b6fe0bc/1f304fa2-3c33-4679-a12e-164d6cb4606e/ZasadyZpracovaniOsobnichUdaju_231220_VS_2024.pdf?language=cs-CZ" target="_blank" rel="noopener noreferrer" class="text-warm-link hover:underline">Zpracování osobních údajů (GDPR)</a>
             </p>
             <p>© 2026 Markéta Zedníčková. Všechna práva vyhrazena.</p>
         </div>
     </footer>
 
-    <div id="cookie-banner" class="w-[92%] md:max-w-3xl glass-nav p-5 md:p-6 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl border border-white/50">
+    <div id="cookie-banner" role="region" aria-labelledby="cookie-title" class="w-[92%] md:max-w-3xl glass-nav p-5 md:p-6 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl border border-white/50">
         <div class="flex flex-col md:flex-row items-center gap-4 md:gap-6">
             <div class="flex-grow text-center md:text-left">
-                <h4 class="font-heading font-bold text-warm-text mb-1 text-sm md:text-base">Ochrana vašeho soukromí</h4>
+                <h4 id="cookie-title" class="font-heading font-bold text-warm-text mb-1 text-sm md:text-base">Ochrana vašeho soukromí</h4>
                 <p class="text-xs md:text-sm text-warm-subtle leading-relaxed">Používáme cookies k analýze návštěvnosti a zlepšení webu.</p>
             </div>
             <div class="flex gap-2 w-full md:w-auto">
-                <button onclick="acceptCookies('essential')" class="flex-1 md:flex-none px-4 py-2.5 md:px-6 md:py-3 btn-secondary rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold whitespace-nowrap text-warm-text">Nezbytné</button>
-                <button onclick="acceptCookies('all')" class="flex-1 md:flex-none px-4 py-2.5 md:px-6 md:py-3 btn-premium rounded-xl md:rounded-2xl text-xs md:text-sm font-bold whitespace-nowrap">Vše</button>
+                <button type="button" data-consent="rejected" class="cookie-btn flex-1 md:flex-none px-3 py-2.5 md:px-6 md:py-3 btn-secondary rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold whitespace-nowrap text-warm-text">Odmítnout</button>
+                <button type="button" data-consent="essential" class="cookie-btn flex-1 md:flex-none px-3 py-2.5 md:px-6 md:py-3 btn-secondary rounded-xl md:rounded-2xl text-xs md:text-sm font-semibold whitespace-nowrap text-warm-text">Nezbytné</button>
+                <button type="button" data-consent="all" class="cookie-btn flex-1 md:flex-none px-3 py-2.5 md:px-6 md:py-3 btn-premium rounded-xl md:rounded-2xl text-xs md:text-sm font-bold whitespace-nowrap">Vše</button>
             </div>
         </div>
     </div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({ duration: 1000, once: true, offset: 50 });
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        if (window.AOS) {
+            AOS.init({
+                duration: 1000,
+                once: true,
+                offset: 50,
+                disable: () => reduceMotion.matches
+            });
+        }
 
         const form = document.getElementById("contact-form");
         const gdprCheckbox = document.getElementById("form-gdpr");
@@ -866,44 +982,55 @@
             });
         })();
 
-        if(form) {
+        // Formulář: validace s aria-invalid a fokusem na první chybné pole
+        if (form) {
+            const status = document.getElementById("form-status");
+            const fields = ["form-name", "form-phone", "form-email", "form-message"].map(id => document.getElementById(id));
+
+            const showStatus = (text, type) => {
+                status.textContent = text;
+                status.className = "mt-3 text-center text-xs " + type;
+            };
+
+            fields.forEach(f => f.addEventListener("input", () => f.removeAttribute("aria-invalid")));
+
             form.addEventListener("submit", async (e) => {
                 e.preventDefault();
 
-                const status = document.getElementById("form-status");
+                // Honeypot – bot vyplnil skryté pole, odeslání tiše zahodíme
+                if (document.getElementById("form-gotcha").value) return;
 
-                // Kontrola, zda jsou všechna pole vyplněná
-                const name = document.getElementById("form-name").value.trim();
-                const phone = document.getElementById("form-phone").value.trim();
-                const email = document.getElementById("form-email").value.trim();
-                const message = document.getElementById("form-message").value.trim();
+                fields.forEach(f => f.removeAttribute("aria-invalid"));
+                const empty = fields.filter(f => !f.value.trim());
 
-                if (!name || !phone || !email || !message) {
-                    status.innerText = "❌ Prosím vyplňte všechna povinná pole.";
-                    status.className = "mt-4 text-center error block";
+                if (empty.length) {
+                    empty.forEach(f => f.setAttribute("aria-invalid", "true"));
+                    showStatus("❌ Prosím vyplňte všechna povinná pole.", "error");
+                    empty[0].focus();
                     return;
                 }
 
                 if (!navigator.onLine) {
-                    status.innerText = "❌ Nejste připojeni k internetu.";
-                    status.className = "mt-4 text-center error block";
+                    showStatus("❌ Nejste připojeni k internetu.", "error");
                     return;
                 }
 
                 if (!gdprCheckbox || !gdprCheckbox.checked) {
-                    status.innerText = "Prosím odsouhlaste zpracování osobních údajů.";
-                    status.className = "mt-4 text-center error block";
+                    showStatus("Prosím odsouhlaste zpracování osobních údajů.", "error");
+                    gdprCheckbox.focus();
                     return;
                 }
 
-                if(phone.replace(/\s/g, '').length < 9) {
-                    status.innerText = "Prosím zadejte platné telefonní číslo.";
-                    status.className = "mt-4 text-center error block";
+                const phoneField = document.getElementById("form-phone");
+                if (phoneField.value.replace(/\D/g, '').length < 9) {
+                    phoneField.setAttribute("aria-invalid", "true");
+                    showStatus("Prosím zadejte platné telefonní číslo.", "error");
+                    phoneField.focus();
                     return;
                 }
 
                 submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner"></span>Odesílám...';
+                submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Odesílám...';
 
                 const data = new FormData(form);
 
@@ -916,22 +1043,19 @@
                     });
 
                     if (response.ok) {
-                        status.innerText = "✅ Děkuji! Vaše zpráva byla odeslána. Brzy se vám ozvu.";
-                        status.className = "mt-4 text-center success block";
                         form.reset();
                         form.classList.add("hidden");
-                        updateSubmitButtonState();
+                        showStatus("✅ Děkuji! Vaše zpráva byla odeslána. Brzy se vám ozvu.", "success");
+                        status.focus();
                     } else {
-                        status.innerText = "❌ Chyba při odesílání. Prosím zkuste znovu.";
-                        status.className = "mt-4 text-center error block";
+                        showStatus("❌ Chyba při odesílání. Prosím zkuste znovu.", "error");
                     }
-                } catch(error) {
-                    if (error.name === 'AbortError') {
-                        status.innerText = "❌ Odesílání trvalo příliš dlouho.";
+                } catch (error) {
+                    if (error.name === 'AbortError' || error.name === 'TimeoutError') {
+                        showStatus("❌ Odesílání trvalo příliš dlouho.", "error");
                     } else {
-                        status.innerText = "❌ Chyba při odesílání. Zkontrolujte připojení.";
+                        showStatus("❌ Chyba při odesílání. Zkontrolujte připojení.", "error");
                     }
-                    status.className = "mt-4 text-center error block";
                 } finally {
                     submitBtn.disabled = !gdprCheckbox.checked;
                     submitBtn.innerHTML = 'Odeslat zprávu';
@@ -939,21 +1063,29 @@
             });
         }
 
-        window.addEventListener('load', function() {
-            if (!localStorage.getItem('cookieConsent')) {
-                setTimeout(() => {
-                    document.getElementById('cookie-banner').classList.add('show');
-                }, 1000);
-            }
-        });
-
-        function acceptCookies(type) {
-            localStorage.setItem('cookieConsent', type);
+        // Cookie lišta (localStorage může být blokované, proto try/catch)
+        (function() {
             const banner = document.getElementById('cookie-banner');
-            banner.classList.remove('show');
-            setTimeout(() => { banner.style.visibility = 'hidden'; }, 600);
-        }
+            const store = {
+                get() { try { return localStorage.getItem('cookieConsent'); } catch (e) { return null; } },
+                set(v) { try { localStorage.setItem('cookieConsent', v); } catch (e) {} }
+            };
 
+            window.addEventListener('load', function() {
+                if (!store.get()) {
+                    setTimeout(() => banner.classList.add('show'), 1000);
+                }
+            });
+
+            banner.querySelectorAll('.cookie-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    store.set(btn.getAttribute('data-consent'));
+                    banner.classList.remove('show');
+                });
+            });
+        })();
+
+        // Mapa se načte až při přiblížení
         const mapSection = document.getElementById('contact-map');
         const mapPlaceholder = document.getElementById('map-placeholder');
 
@@ -964,54 +1096,97 @@
             }
         };
 
-        const mapObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if(entry.isIntersecting) {
-                    loadMap();
-                    mapObserver.unobserve(mapSection);
-                }
-            });
-        }, { rootMargin: '100px' });
-
-        if(mapSection) {
-            mapObserver.observe(mapSection);
+        if (mapSection) {
+            if ('IntersectionObserver' in window) {
+                const mapObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            loadMap();
+                            mapObserver.unobserve(mapSection);
+                        }
+                    });
+                }, { rootMargin: '100px' });
+                mapObserver.observe(mapSection);
+            }
             setTimeout(loadMap, 3000);
         }
 
-        const sc = document.getElementById('services-carousel');
-        const sdots = document.getElementById('srv-dots');
-        const swIndicator = document.getElementById('swipe-indicator');
+        // Carousel služeb (mobil): tečky jako skutečná tlačítka
+        (function() {
+            const sc = document.getElementById('services-list');
+            const sdots = document.getElementById('srv-dots');
+            const swIndicator = document.getElementById('swipe-indicator');
+            if (!sc || !sdots) return;
 
-        if (sc && sdots) {
-            const count = sc.children.length;
-            for (let i = 0; i < count; i++) {
-                const d = document.createElement('div');
-                d.style.cssText = 'width:' + (i === 0 ? '18px' : '6px') + ';height:6px;border-radius:3px;background:' + (i === 0 ? '#D29156' : 'rgba(74,62,56,0.2)') + ';transition:all 0.3s;cursor:pointer;';
-                d.setAttribute('role', 'tab');
-                d.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-                d.addEventListener('click', () => {
-                    sc.scrollTo({ left: i * (280 + 16), behavior: 'smooth' });
+            const cards = Array.from(sc.children);
+            const stepOf = () => cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : sc.clientWidth;
+
+            cards.forEach((_, i) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'srv-dot';
+                b.setAttribute('aria-label', 'Zobrazit kartu ' + (i + 1) + ' z ' + cards.length);
+                b.innerHTML = '<span></span>';
+                if (i === 0) b.setAttribute('aria-current', 'true');
+                b.addEventListener('click', () => {
+                    sc.scrollTo({ left: i * stepOf(), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
                 });
-                sdots.appendChild(d);
+                sdots.appendChild(b);
+            });
+
+            let ticking = false;
+            sc.addEventListener('scroll', () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    const idx = Math.max(0, Math.min(cards.length - 1, Math.round(sc.scrollLeft / stepOf())));
+                    sdots.querySelectorAll('.srv-dot').forEach((d, i) => {
+                        if (i === idx) d.setAttribute('aria-current', 'true');
+                        else d.removeAttribute('aria-current');
+                    });
+                    if (sc.scrollLeft > 10 && swIndicator) {
+                        swIndicator.style.opacity = '0';
+                        swIndicator.style.pointerEvents = 'none';
+                    }
+                    ticking = false;
+                });
+            }, { passive: true });
+        })();
+
+        // Hlavička: výraznější pozadí po odscrollování + zvýraznění aktivní sekce
+        (function() {
+            const nav = document.getElementById('site-nav');
+            if (nav) {
+                const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 20);
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
             }
 
-            sc.addEventListener('scroll', () => {
-                const idx = Math.round(sc.scrollLeft / (280 + 16));
-                sdots.querySelectorAll('[role="tab"]').forEach((d, i) => {
-                    d.style.width = i === idx ? '18px' : '6px';
-                    d.style.background = i === idx ? '#D29156' : 'rgba(74,62,56,0.2)';
-                    d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+            if (!('IntersectionObserver' in window)) return;
+            const links = document.querySelectorAll('.nav-link[href^="#"]');
+            const map = {};
+            links.forEach(l => { map[l.getAttribute('href').slice(1)] = l; });
+
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const link = map[entry.target.id];
+                    if (!link) return;
+                    if (entry.isIntersecting) {
+                        links.forEach(x => x.removeAttribute('aria-current'));
+                        link.setAttribute('aria-current', 'location');
+                    } else if (link.getAttribute('aria-current')) {
+                        link.removeAttribute('aria-current');
+                    }
                 });
+            }, { rootMargin: '-40% 0px -50% 0px' });
 
-                if (sc.scrollLeft > 10 && swIndicator) {
-                    swIndicator.style.opacity = '0';
-                    swIndicator.style.pointerEvents = 'none';
-                    setTimeout(() => swIndicator.style.display = 'none', 300);
-                }
+            Object.keys(map).forEach(id => {
+                const section = document.getElementById(id);
+                if (section) io.observe(section);
             });
-        }
+        })();
 
-        // Mobilní hamburger menu (přístupné, ovládatelné klávesnicí i mimo dotyk mimo menu)
+        // Mobilní hamburger menu (ovládání klávesnicí, Escape, klik mimo, změna velikosti okna)
         (function() {
             const btn = document.getElementById('mobile-menu-btn');
             const menu = document.getElementById('mobile-menu');
@@ -1042,10 +1217,14 @@
             });
 
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
                     closeMenu();
                     btn.focus();
                 }
+            });
+
+            window.matchMedia('(min-width: 640px)').addEventListener('change', (e) => {
+                if (e.matches) closeMenu();
             });
         })();
     </script>
