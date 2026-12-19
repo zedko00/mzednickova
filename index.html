@@ -66,7 +66,7 @@
             "opens": "09:00",
             "closes": "17:00"
         },
-        "sameAs": ["https://www.instagram.com/finance.zednickova/"],
+        "sameAs": ["https://www.instagram.com/zednickova.finance/"],
         "knowsAbout": ["Pojištění", "Hypotéky", "Penzijní spoření", "Investice", "Finanční poradenství"]
     }
     </script>
@@ -438,6 +438,32 @@
             background-image: radial-gradient(60% 80% at 100% 0%, rgba(210, 145, 86, 0.25), transparent 65%);
         }
 
+        /* Motta vždy v jednom řádku, velikost se přizpůsobí šířce obrazovky */
+        .motto-text { white-space: nowrap; font-size: clamp(1rem, 5.2vw, 2.1rem); }
+        @media (min-width: 768px) {
+            .motto-text { font-size: clamp(1rem, 2.4vw, 2.1rem); }
+        }
+
+        /* Instagram „samolepka“ v hero */
+        .ig-pill {
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .ig-pill:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 20px 30px -8px rgba(166, 93, 55, 0.35); }
+        .ig-icon {
+            background: linear-gradient(135deg, #D29156 0%, #A65D37 100%);
+            animation: igPulse 2.6s ease-out infinite;
+        }
+        @keyframes igPulse {
+            0%   { box-shadow: 0 0 0 0 rgba(210, 145, 86, 0.55); }
+            70%  { box-shadow: 0 0 0 12px rgba(210, 145, 86, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(210, 145, 86, 0); }
+        }
+
+        /* Rychlé volání (mobil) */
+        #quick-call { transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease; }
+        #quick-call.is-hidden { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
         /* Respektování nastavení „omezit pohyb“ */
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto !important; }
@@ -465,6 +491,9 @@
             <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20"/></symbol>
             <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
             <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+                    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6"/></symbol>
+            <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
         </defs>
     </svg>
 
@@ -487,6 +516,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @zednickova.finance" class="hidden md:flex w-10 h-10 items-center justify-center rounded-full text-warm-text hover:text-warm-link hover:bg-warm-sand/50 transition">
+                    <svg class="ico w-5 h-5" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+                </a>
                 <button id="mobile-menu-btn" type="button" class="sm:hidden w-11 h-11 flex items-center justify-center rounded-full text-warm-text hover:bg-warm-sand/50 transition" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigační menu">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>
@@ -502,6 +534,10 @@
             <div id="mobile-menu" class="hidden sm:hidden glass-nav rounded-2xl p-4 flex flex-col gap-1 shadow-xl border border-white/40">
                 <a href="#sluzby" class="px-3 py-3 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">Služby</a>
                 <a href="#o-mne" class="px-3 py-3 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition">O mně</a>
+                <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" class="px-3 py-3 rounded-xl text-warm-text font-medium hover:bg-warm-sand/50 transition flex items-center gap-2">
+                    <svg class="ico w-5 h-5 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+                    @zednickova.finance
+                </a>
             </div>
         </nav>
     </header>
@@ -534,6 +570,10 @@
                     <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-laptop"/></svg>
                     <span class="text-[11px] md:text-xs font-medium uppercase tracking-wider">Lze řešit i online</span>
                 </li>
+                <li class="flex items-center gap-2 text-warm-text/90 bg-warm-sand/30 px-3 py-1.5 rounded-full border border-warm-sand/50">
+                    <svg class="ico w-4 h-4 text-warm-link" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
+                    <span class="text-[11px] md:text-xs font-medium uppercase tracking-wider">Konzultace zdarma</span>
+                </li>
             </ul>
 
             <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
@@ -542,10 +582,39 @@
             </div>
         </div>
         <div class="w-full md:w-1/2 mt-12 md:mt-0 relative" data-aos="zoom-in" data-aos-delay="200">
-            <div class="w-60 h-60 sm:w-80 sm:h-80 md:w-[480px] md:h-[480px] bg-[#F3E5D8] rounded-full flex items-center justify-center mx-auto border-[8px] md:border-[12px] border-white shadow-2xl relative z-10 overflow-hidden">
+            <div class="relative mx-auto w-60 h-60 sm:w-80 sm:h-80 md:w-[480px] md:h-[480px]">
+            <div class="w-full h-full bg-[#F3E5D8] rounded-full flex items-center justify-center border-[8px] md:border-[12px] border-white shadow-2xl relative z-10 overflow-hidden">
                 <img src="markéta_profil.png" alt="Markéta Zedníčková – finanční poradkyně" width="480" height="480" class="w-full h-full hero-image-fit" loading="eager" decoding="async" fetchpriority="high">
             </div>
+            <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" class="ig-pill group absolute z-20 bottom-3 -right-3 sm:bottom-6 sm:-right-6 md:bottom-14 md:-right-10 flex items-center gap-2.5 bg-white rounded-full p-1.5 pr-4 shadow-xl border border-warm-accent/20">
+                <span class="ig-icon w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white">
+                    <svg class="ico w-5 h-5 md:w-6 md:h-6" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+                </span>
+                <span class="text-xs md:text-sm font-semibold text-warm-text whitespace-nowrap">@zednickova.finance</span>
+                <svg class="ico w-4 h-4 text-warm-link transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" focusable="false"><use href="#i-arrow-ur"/></svg>
+            </a>
+        </div>
             <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-warm-accent/10 rounded-full blur-3xl z-0" aria-hidden="true"></div>
+        </div>
+    </section>
+
+    <!-- STATISTIKY -->
+    <section class="px-6 py-10 md:py-14">
+        <div class="max-w-4xl mx-auto bg-white border border-warm-accent/15 rounded-[2rem] shadow-sm" data-aos="fade-up">
+            <ul class="grid grid-cols-3 divide-x divide-warm-sand" role="list">
+                <li class="px-2 py-6 md:py-9 text-center">
+                    <p class="font-heading text-2xl sm:text-3xl md:text-5xl font-bold text-warm-link leading-none"><span class="sr-only">4</span><span aria-hidden="true" data-count="4">4</span></p>
+                    <p class="mt-2 text-[11px] md:text-sm text-warm-subtle">roky praxe</p>
+                </li>
+                <li class="px-2 py-6 md:py-9 text-center">
+                    <p class="font-heading text-2xl sm:text-3xl md:text-5xl font-bold text-warm-link leading-none"><span class="sr-only">100+</span><span aria-hidden="true" data-count="100" data-suffix="+">100+</span></p>
+                    <p class="mt-2 text-[11px] md:text-sm text-warm-subtle">klientů</p>
+                </li>
+                <li class="px-2 py-6 md:py-9 text-center">
+                    <p class="font-heading text-2xl sm:text-3xl md:text-5xl font-bold text-warm-link leading-none">Zdarma</p>
+                    <p class="mt-2 text-[11px] md:text-sm text-warm-subtle">konzultace</p>
+                </li>
+            </ul>
         </div>
     </section>
 
@@ -555,10 +624,10 @@
         <div class="absolute -right-8 -top-12 w-48 h-48 rounded-full border border-white/10" aria-hidden="true"></div>
         <div class="absolute -left-20 -bottom-24 w-64 h-64 rounded-full border border-white/10" aria-hidden="true"></div>
         <div class="relative max-w-7xl mx-auto px-6 grid gap-8 md:grid-cols-2 md:gap-0 items-center text-center md:text-left" data-aos="fade-up">
-            <p class="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-warm-base md:pr-12 md:border-r md:border-white/15">
+            <p class="motto-text font-heading font-semibold leading-[1.1] text-warm-base md:pr-12 md:border-r md:border-white/15">
                 Finance <span class="italic text-warm-accent font-normal">jednoduše</span>
             </p>
-            <p class="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-warm-base md:pl-12">
+            <p class="motto-text font-heading font-semibold leading-[1.1] text-warm-base md:pl-12">
                 Lepší finance <span class="italic text-warm-accent font-normal">= větší svoboda</span>
             </p>
         </div>
@@ -835,6 +904,12 @@
                             </div>
                             <span id="email-text" class="text-warm-sand group-hover:text-white transition-colors font-medium">Zobrazit e-mail</span>
                         </a>
+                        <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 group">
+                            <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-warm-accent transition-all duration-300 text-warm-sand group-hover:text-white">
+                                <svg class="ico w-5 h-5" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+                            </div>
+                            <span class="text-warm-sand group-hover:text-white transition-colors font-medium">@zednickova.finance</span>
+                        </a>
                     </div>
                 </div>
 
@@ -942,9 +1017,19 @@
             <p class="mb-6">
                 <a href="https://www.zfpgroup.cz/getContentAsset/ed9ea719-cae3-4cba-aeb4-c4f58b6fe0bc/1f304fa2-3c33-4679-a12e-164d6cb4606e/ZasadyZpracovaniOsobnichUdaju_231220_VS_2024.pdf?language=cs-CZ" target="_blank" rel="noopener noreferrer" class="text-warm-link hover:underline">Zpracování osobních údajů (GDPR)</a>
             </p>
+            <p class="mb-6">
+                <a href="https://www.instagram.com/zednickova.finance/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-warm-link hover:underline">
+                    <svg class="ico w-4 h-4" aria-hidden="true" focusable="false"><use href="#i-instagram"/></svg>
+                    @zednickova.finance
+                </a>
+            </p>
             <p>© 2026 Markéta Zedníčková. Všechna práva vyhrazena.</p>
         </div>
     </footer>
+
+    <a id="quick-call" href="tel:+420606055750" aria-label="Zavolat" class="btn-cta-highlight md:hidden fixed right-4 z-40 w-14 h-14 rounded-full flex items-center justify-center" style="bottom:calc(1rem + env(safe-area-inset-bottom, 0px))">
+        <svg class="ico w-6 h-6" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>
+    </a>
 
     <div id="cookie-banner" role="region" aria-labelledby="cookie-title" class="w-[92%] md:max-w-3xl glass-nav p-5 md:p-6 rounded-[1.5rem] md:rounded-[2.5rem] shadow-2xl border border-white/50">
         <div class="flex flex-col md:flex-row items-center gap-4 md:gap-6">
@@ -1281,6 +1366,53 @@
             window.matchMedia('(min-width: 640px)').addEventListener('change', (e) => {
                 if (e.matches) closeMenu();
             });
+        })();
+
+        // Počítadla čísel (rozjedou se po dojetí na sekci)
+        (function() {
+            const els = document.querySelectorAll('[data-count]');
+            if (!els.length || !('IntersectionObserver' in window)) return;
+
+            const run = (el) => {
+                const target = Number(el.dataset.count);
+                const suffix = el.dataset.suffix || '';
+                if (reduceMotion.matches) { el.textContent = target + suffix; return; }
+                const duration = 1400;
+                const start = performance.now();
+                const tick = (now) => {
+                    const t = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    el.textContent = Math.round(target * eased) + suffix;
+                    if (t < 1) requestAnimationFrame(tick);
+                };
+                el.textContent = '0' + suffix;
+                requestAnimationFrame(tick);
+            };
+
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        run(entry.target);
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.6 });
+            els.forEach(el => io.observe(el));
+        })();
+
+        // Tlačítko rychlého volání se schová, když je vidět kontaktní sekce
+        (function() {
+            const fab = document.getElementById('quick-call');
+            const contact = document.getElementById('kontakt');
+            if (!fab || !contact || !('IntersectionObserver' in window)) return;
+            new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    fab.classList.toggle('is-hidden', entry.isIntersecting);
+                    fab.tabIndex = entry.isIntersecting ? -1 : 0;
+                    if (entry.isIntersecting) fab.setAttribute('aria-hidden', 'true');
+                    else fab.removeAttribute('aria-hidden');
+                });
+            }).observe(contact);
         })();
     </script>
     <script src="zima.js?verze=2" defer></script>
